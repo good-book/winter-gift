@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>一份来自冬天的礼物</title>
+<style>body{margin:0;background:radial-gradient(ellipse at bottom,#41203e,#080916 80%);color:#ffe3ee;height:100vh;display:grid;place-content:center;text-align:center;font:16px/2 Georgia,serif;letter-spacing:2px}b{font-size:42px;color:#ffdfa6;text-shadow:0 0 28px pink}p{margin:24px}</style>
+<body><b>✧</b><p id="msg">请从完整的专属链接打开</p>
+<script>
+(async()=>{
+ const hint=document.getElementById('msg'),s=location.hash.slice(1)
+ if(!/^[A-Za-z0-9_-]{43}$/.test(s))return
+ if(!window.crypto||!crypto.subtle){hint.textContent='请用 Safari 打开完整的 HTTPS 链接';return}
+ try{
+ hint.textContent='正在准备冬夜里的星光…'
+ const raw=Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='),v=>v.charCodeAt(0))
+ const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
+ const res=await fetch('./winter.bin',{cache:'no-store',referrerPolicy:'no-referrer'})
+ if(!res.ok)throw Error()
+ const bytes=new Uint8Array(await res.arrayBuffer())
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},key,bytes.subarray(12))
+ document.open();document.write(new TextDecoder().decode(plain));document.close()
+ }catch{hint.textContent='暂时没能打开，请检查网络和完整链接后重试。'}
+})()
+</script></body></html>
