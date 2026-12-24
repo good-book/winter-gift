@@ -10,11 +10,18 @@
  hint.textContent='正在准备冬夜里的星光…'
  const raw=Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='),v=>v.charCodeAt(0))
  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
- const res=await fetch('./winter.bin',{cache:'no-store',referrerPolicy:'no-referrer'})
- if(!res.ok)throw Error()
- const bytes=new Uint8Array(await res.arrayBuffer())
+ const bytes=await new Promise((resolve,reject)=>{
+ const r=new XMLHttpRequest()
+ r.open('GET','./snow.bin')
+ r.responseType='arraybuffer'
+ r.timeout=90000
+ r.onprogress=e=>{hint.textContent='正在准备冬夜里的星光… '+Math.min(99,Math.floor(100*e.loaded/3369667))+'%'}
+ r.onload=()=>r.status===200?resolve(new Uint8Array(r.response)):reject()
+ r.onerror=r.ontimeout=reject
+ r.send()
+ })
  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},key,bytes.subarray(12))
  document.open();document.write(new TextDecoder().decode(plain));document.close()
- }catch{hint.textContent='暂时没能打开，请检查网络和完整链接后重试。'}
+ }catch{hint.textContent='暂时没能打开，轻触这里重试';hint.onclick=()=>location.reload()}
 })()
 </script></body></html>
